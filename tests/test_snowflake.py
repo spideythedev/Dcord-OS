@@ -5,7 +5,7 @@ from dcord_os.snowflake import SnowflakeError, decode_snowflake
 
 class SnowflakeTests(unittest.TestCase):
     def test_decodes_discord_epoch(self):
-        result = decode_snowflake(0)
+        result = decode_snowflake(1)
         self.assertEqual(result["timestamp_ms"], 1420070400000)
 
     def test_rejects_non_decimal_ids(self):
