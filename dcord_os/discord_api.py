@@ -15,7 +15,7 @@ class DiscordAPIError(Exception):
     pass
 
 
-def _request_json(path: str) -> dict:
+def _request_json(path: str) -> dict | list:
     token = os.getenv("DCORD_BOT_TOKEN", "").strip()
     if not token:
         raise DiscordAPIError(
@@ -51,7 +51,7 @@ def _request_json(path: str) -> dict:
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise DiscordAPIError("Discord returned an unreadable response.") from None
 
-    if not isinstance(payload, dict):
+    if not isinstance(payload, (dict, list)):
         raise DiscordAPIError("Discord returned an unexpected response.")
     return payload
 
