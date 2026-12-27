@@ -30,7 +30,7 @@ The workflow does not publish a release for ordinary branch pushes. A release is
 
 ## Changelog rules
 
-- Add user-visible changes under `[Unreleased]) as work is merged.
+- Add user-visible changes under `[Unreleased]` as work is merged.
 - Use the categories **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed**, and **Security** where applicable.
 - Keep entries concise and describe the impact to users.
 - Do not list internal refactors unless they materially affect contributors or users.
