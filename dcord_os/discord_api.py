@@ -39,7 +39,7 @@ def _request_json(path: str) -> dict:
             raise DiscordAPIError("Discord rejected the bot token (HTTP 401). Check the token.") from None
         if exc.code == 403:
             raise DiscordAPIError(
-                "Discord denied this request (HTTP 403). Check that the bot can access this resource and has VIEW_AUDIT_LOG."
+                "Discord denied this request (HTTP 403). Check the bot's guild membership and required permissions."
             ) from None
         if exc.code == 404:
             raise DiscordAPIError("Discord could not find that resource (HTTP 404). Check the guild ID.") from None
@@ -79,3 +79,17 @@ def get_guild_audit_logs(guild_id: str, limit: int = 25) -> dict:
     if not isinstance(entries, list):
         raise DiscordAPIError("Discord returned an unexpected audit-log response.")
     return payload
+
+
+def get_guild_structure(guild_id: str) -> dict:
+    """Fetch guild metadata, channels and roles visible to the authenticated bot."""
+    raw_id = str(guild_id).strip()
+    if not raw_id.isascii() or not raw_id.isdigit() or int(raw_id) <= 0:
+        raise DiscordAPIError("Guild ID must be a positive decimal Discord snowflake.")
+
+    guild = _request_json(f"/guilds/{raw_id}?with_counts=true")
+    channels = _request_json(f"/guilds/{raw_id}/channels")
+    roles = _request_json(f"/guilds/{raw_id}/roles")
+    if not isinstance(channels, list) or not isinstance(roles, list):
+        raise DiscordAPIError("Discord returned an unexpected guild structure response.")
+    return {"guild": guild, "channels": channels, "roles": roles}
