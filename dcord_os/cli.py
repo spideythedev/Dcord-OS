@@ -170,6 +170,10 @@ def main() -> int:
         return 0
     if args.command == "bot" and args.bot_command == "inspect":
         return bot_inspect()
+    if args.command == "snowflake" and args.snowflake_command == "decode":
+        return snowflake_decode(args.value)
+    if args.command == "permissions" and args.permissions_command == "decode":
+        return permissions_decode(args.value)
     if args.command is None:
         return interactive()
     parser.print_help()
