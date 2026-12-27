@@ -57,7 +57,7 @@ It will not use user-account tokens, browser cookies, private account sessions, 
 
 See [the architecture document](docs/architecture.md) for module boundaries and implementation principles.\n\nProject history is tracked in the [changelog](CHANGELOG.md). See the [release process](docs/releases.md) for versioning and publishing instructions.
 
-## Requirements
+## Developer utilities\n\nDecode a Discord snowflake ID without making an API request:\n\n```bash\ndcord snowflake decode 175928847299117063\n```\n\nInspect a permission bitfield locally:\n\n```bash\ndcord permissions decode 8\n```\n\nThese utilities are offline and do not grant, change, or verify permissions on a live server.\n\n## Requirements
 
 - Python 3.10+
 - Internet connection for API commands
@@ -76,7 +76,7 @@ python -m pip install .
 | --- | --- |
 | `dcord` | Open the interactive shell |
 | `dcord doctor` | Check Python, platform, network and Discord API reachability |
-| `dcord bot inspect` | Inspect the authenticated bot profile |
+| `dcord bot inspect` | Inspect the authenticated bot profile |\n| `dcord snowflake decode <id>` | Decode a Discord snowflake ID and timestamp |\n| `dcord permissions decode <bitfield>` | Decode known Discord permission flags |
 | `dcord version` | Print the installed version |
 
 ## Configure bot access
