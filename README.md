@@ -12,6 +12,44 @@ DCord OS is a command-line operations tool for Discord developers and server ope
 - Clear API error handling; credentials are never printed
 - Python package with the `dcord` executable
 
+## Architecture
+
+DCord OS uses a hybrid terminal interface: standalone commands for scripting and automation, plus an interactive shell for guided operations.
+
+The planned architecture is modular. Each engine owns a focused domain and can be tested independently.
+
+| Engine | Responsibility |
+| --- | --- |
+| Bot Intelligence | Inspect the connected bot and its application metadata |
+| Server Intelligence | Analyse guild structure and configuration available to the bot |
+| Permission Engine | Resolve permission bitfields and audit effective access |
+| API Laboratory | Explore documented API operations and inspect responses |
+| Override Engine | Simulate API responses in isolated local test environments |
+| Testing Engine | Run fixtures, scenarios, assertions and regression checks |
+| Gateway Engine | Inspect authorised gateway connection and event diagnostics |
+| Snowflake Engine | Decode and validate Discord snowflake IDs |
+| Payload Studio | Build and validate message, embed and interaction payloads |
+| Rate Limit Engine | Explain rate-limit responses and request budgets |
+| Automation Engine | Run explicit, reusable operational workflows |
+| Extension Engine | Load trusted extensions through a documented interface |
+| Account Activity Intelligence | Analyse authorised bot/server activity, audit events and interaction trends |
+
+### Account Activity Intelligence
+
+This engine is designed for activity data DCord OS is authorised to access, such as bot gateway events, interactions handled by the bot, and server audit-log entries when the bot has the required permissions.
+
+Planned capabilities:
+
+- Chronological activity timelines
+- Audit-log summaries and configuration-change detection
+- Interaction and command usage analytics
+- Configurable anomaly signals for human review
+- JSON and CSV report exports
+
+It will not use user-account tokens, browser cookies, private account sessions, covert tracking, or attempt to read activity the bot cannot access. Data collection will be explicit, permission-aware and configurable.
+
+See [the architecture document](docs/architecture.md) for module boundaries and implementation principles.
+
 ## Requirements
 
 - Python 3.10+
