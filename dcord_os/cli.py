@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .discord_api import DiscordAPIError, get_bot_profile, get_guild_audit_logs
+from .discord_api import DiscordAPIError, get_bot_profile, get_guild_audit_logs, get_guild_structure
 from .doctor import run_checks
 from .permissions import PermissionError, decode_permissions
 from .snowflake import SnowflakeError, decode_snowflake
@@ -66,6 +66,90 @@ def bot_inspect() -> int:
     return 0
 
 
+def server_inspect(guild_id: str, output_format: str = "table") -> int:
+    try:
+        data = get_guild_structure(guild_id)
+    except DiscordAPIError as exc:
+        print(paint(f"  ERROR  {exc}", RED))
+        return 1
+
+    guild = data["guild"]
+    channels = data["channels"]
+    roles = data["roles"]
+    channel_types = {
+        0: "text", 1: "dm", 2: "voice", 3: "group_dm", 4: "category",
+        5: "announcement", 10: "announcement_thread", 11: "public_thread",
+        12: "private_thread", 13: "stage", 14: "directory", 15: "forum", 16: "media",
+    }
+    channel_counts = {}
+    for channel in channels:
+        if not isinstance(channel, dict):
+            continue
+        kind = channel_types.get(channel.get("type"), f"unknown_{channel.get('type')}")
+        channel_counts[kind] = channel_counts.get(kind, 0) + 1
+
+    ordered_roles = sorted(
+        (role for role in roles if isinstance(role, dict)),
+        key=lambda role: (role.get("position", 0), int(role.get("id", 0))),
+        reverse=True,
+    )
+    report = {
+        "guild": {
+            "id": guild.get("id", guild_id),
+            "name": guild.get("name", "unknown"),
+            "owner_id": guild.get("owner_id"),
+            "verification_level": guild.get("verification_level"),
+            "explicit_content_filter": guild.get("explicit_content_filter"),
+            "features": guild.get("features", []),
+            "member_count": guild.get("approximate_member_count"),
+            "presence_count": guild.get("approximate_presence_count"),
+        },
+        "channel_count": len(channels),
+        "channel_types": channel_counts,
+        "role_count": len(roles),
+        "roles": [
+            {
+                "name": role.get("name", "unknown"),
+                "id": role.get("id", ""),
+                "position": role.get("position", 0),
+                "managed": role.get("managed", False),
+                "mentionable": role.get("mentionable", False),
+                "permissions": role.get("permissions", "0"),
+            }
+            for role in ordered_roles
+        ],
+    }
+
+    if output_format == "json":
+        print(json.dumps(report, indent=2))
+        return 0
+
+    print(paint("SERVER INTELLIGENCE", BOLD))
+    print(f"  Server            {report['guild']['name']}")
+    print(f"  Guild ID          {report['guild']['id']}")
+    print(f"  Owner ID          {report['guild']['owner_id'] or 'unavailable'}")
+    print(f"  Approx. members   {report['guild']['member_count'] or 'unavailable'}")
+    print(f"  Approx. online    {report['guild']['presence_count'] or 'unavailable'}")
+    print(f"  Channels          {report['channel_count']}")
+    print(f"  Roles             {report['role_count']}")
+    print()
+    print("  CHANNEL DISTRIBUTION")
+    for kind, count in sorted(channel_counts.items()):
+        print(f"  {count:>4}  {kind}")
+    print()
+    print("  ROLE HIERARCHY")
+    for role in ordered_roles:
+        flags = []
+        if role.get("managed"):
+            flags.append("managed")
+        if role.get("mentionable"):
+            flags.append("mentionable")
+        suffix = f" ({', '.join(flags)})" if flags else ""
+        print(f"  {role.get('position', 0):>3}  {role.get('name', 'unknown')}{suffix}")
+    return 0
+
+
+
 def interactive() -> int:
     while True:
         banner()
@@ -74,6 +158,7 @@ def interactive() -> int:
         print("  3  Show environment")
         print("  4  Help")
         print("  5  Analyze guild audit activity")
+        print("  6  Inspect server structure")
         print("  0  Exit")
         print()
         choice = input(paint("dcord › ", CYAN)).strip().lower()
@@ -97,8 +182,12 @@ def interactive() -> int:
             guild_id = input("Guild ID: ").strip()
             activity_audit(guild_id, 25, "table")
             input("\\nPress Enter to continue...")
+        elif choice in {"6", "server"}:
+            guild_id = input("Guild ID: ").strip()
+            server_inspect(guild_id)
+            input("\\nPress Enter to continue...")
         elif choice in {"4", "help"}:
-            print("\nCommands: dcord, dcord doctor, dcord bot inspect, dcord activity audit, dcord snowflake decode, dcord permissions decode, dcord version")
+            print("\nCommands: dcord, dcord doctor, dcord bot inspect, dcord activity audit, dcord server inspect, dcord snowflake decode, dcord permissions decode, dcord version")
             input("\nPress Enter to continue...")
         else:
             print(paint("Unknown option.", RED))
@@ -252,6 +341,12 @@ def build_parser() -> argparse.ArgumentParser:
     audit.add_argument("--limit", type=int, default=25)
     audit.add_argument("--format", choices=("table", "json", "csv"), default="table")
 
+    server = sub.add_parser("server", help="Server intelligence")
+    server_sub = server.add_subparsers(dest="server_command")
+    inspect_server = server_sub.add_parser("inspect", help="Inspect guild structure and role hierarchy")
+    inspect_server.add_argument("guild_id")
+    inspect_server.add_argument("--format", choices=("table", "json"), default="table")
+
     bot = sub.add_parser("bot", help="Bot operations")
     bot_sub = bot.add_subparsers(dest="bot_command")
     bot_sub.add_parser("inspect", help="Inspect the authenticated bot profile")
@@ -270,6 +365,8 @@ def main() -> int:
         return 0
     if args.command == "activity" and args.activity_command == "audit":
         return activity_audit(args.guild_id, args.limit, args.format)
+    if args.command == "server" and args.server_command == "inspect":
+        return server_inspect(args.guild_id, args.format)
     if args.command == "bot" and args.bot_command == "inspect":
         return bot_inspect()
     if args.command == "snowflake" and args.snowflake_command == "decode":
