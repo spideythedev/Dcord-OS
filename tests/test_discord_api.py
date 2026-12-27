@@ -2,7 +2,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from dcord_os.discord_api import DiscordAPIError, get_bot_profile, get_guild_audit_logs
+from dcord_os.discord_api import DiscordAPIError, get_bot_profile, get_guild_audit_logs, get_guild_structure
 
 
 class BotProfileTests(unittest.TestCase):
@@ -48,6 +48,28 @@ class AuditLogAPITests(unittest.TestCase):
     def test_rejects_out_of_range_limit(self):
         with self.assertRaisesRegex(DiscordAPIError, "between 1 and 100"):
             get_guild_audit_logs("123456789", 101)
+
+
+class GuildStructureAPITests(unittest.TestCase):
+    @patch("dcord_os.discord_api._request_json")
+    def test_fetches_guild_metadata_channels_and_roles(self, request_json):
+        request_json.side_effect = [
+            {"id": "123", "name": "Example"},
+            [{"id": "10", "type": 0}],
+            [{"id": "20", "name": "@everyone"}],
+        ]
+        result = get_guild_structure("123")
+        self.assertEqual(result["guild"]["name"], "Example")
+        self.assertEqual(len(result["channels"]), 1)
+        self.assertEqual(len(result["roles"]), 1)
+        self.assertEqual(
+            [call.args[0] for call in request_json.call_args_list],
+            ["/guilds/123?with_counts=true", "/guilds/123/channels", "/guilds/123/roles"],
+        )
+
+    def test_rejects_invalid_guild_id(self):
+        with self.assertRaisesRegex(DiscordAPIError, "Guild ID"):
+            get_guild_structure("invalid")
 
 
 if __name__ == "__main__":
