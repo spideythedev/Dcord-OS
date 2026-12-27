@@ -55,7 +55,7 @@ Planned capabilities:
 
 It will not use user-account tokens, browser cookies, private account sessions, covert tracking, or attempt to read activity the bot cannot access. Data collection will be explicit, permission-aware and configurable.
 
-See [the architecture document](docs/architecture.md) for module boundaries and implementation principles.
+See [the architecture document](docs/architecture.md) for module boundaries and implementation principles.\n\nProject history is tracked in the [changelog](CHANGELOG.md). See the [release process](docs/releases.md) for versioning and publishing instructions.
 
 ## Requirements
 
