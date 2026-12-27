@@ -73,6 +73,7 @@ def interactive() -> int:
         print("  2  Inspect connected bot")
         print("  3  Show environment")
         print("  4  Help")
+        print("  5  Analyze guild audit activity")
         print("  0  Exit")
         print()
         choice = input(paint("dcord › ", CYAN)).strip().lower()
@@ -92,8 +93,12 @@ def interactive() -> int:
             print(f"Working directory: {Path.cwd()}")
             print(f"Bot token configured: {'yes' if os.getenv('DCORD_BOT_TOKEN') else 'no'}")
             input("\nPress Enter to continue...")
+        elif choice in {"5", "activity"}:
+            guild_id = input("Guild ID: ").strip()
+            activity_audit(guild_id, 25, "table")
+            input("\\nPress Enter to continue...")
         elif choice in {"4", "help"}:
-            print("\nCommands: dcord, dcord doctor, dcord bot inspect, dcord snowflake decode, dcord permissions decode, dcord version")
+            print("\nCommands: dcord, dcord doctor, dcord bot inspect, dcord activity audit, dcord snowflake decode, dcord permissions decode, dcord version")
             input("\nPress Enter to continue...")
         else:
             print(paint("Unknown option.", RED))
