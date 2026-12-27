@@ -10,6 +10,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Added read-only Account Activity Intelligence for guild audit-log analysis.
 - Added table, JSON and CSV output for audit summaries.
 - Added validation and actionable permission errors for audit-log access.
+- Added read-only Server Intelligence for guild metadata, channel distribution and role hierarchy.
+- Added JSON output for server inspection.
 
 ## [0.2.0] - 2026-12-27
 
