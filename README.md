@@ -2,6 +2,13 @@
 
 **A terminal-native Discord operations environment.**
 
+![Tests](https://img.shields.io/github/actions/workflow/status/spideythedev/Dcord-OS/tests.yml?branch=main&style=for-the-badge&label=tests)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Platforms](https://img.shields.io/badge/platforms-Termux%20%7C%20Linux%20%7C%20Windows%20%7C%20macOS-64748B?style=for-the-badge)
+![Discord API](https://img.shields.io/badge/Discord_API-v10-5865F2?style=for-the-badge&logo=discord&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-16A34A?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-0.2.0-0F172A?style=for-the-badge)
+
 DCord OS is a command-line operations tool for Discord developers and server operators. It runs on Termux, Linux, and Windows. It is not a web dashboard, Discord self-bot, or simulated operating system.
 
 ## Current release: 0.2.0
