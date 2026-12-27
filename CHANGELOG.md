@@ -7,7 +7,9 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 ## [Unreleased]
 
 ### Added
-- Reserved section for changes that have not shipped in a release.
+- Added read-only Account Activity Intelligence for guild audit-log analysis.
+- Added table, JSON and CSV output for audit summaries.
+- Added validation and actionable permission errors for audit-log access.
 
 ## [0.2.0] - 2026-12-27
 
