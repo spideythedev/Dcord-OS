@@ -85,6 +85,15 @@ dcord activity audit YOUR_GUILD_ID --format csv
 
 The bot needs the **View Audit Log** permission in that guild. This command is read-only and only reports audit entries Discord makes available to the bot.
 
+Inspect a server's structure and role hierarchy:
+
+```bash
+dcord server inspect YOUR_GUILD_ID
+dcord server inspect YOUR_GUILD_ID --format json
+```
+
+The connected bot must be a member of the guild. Member and presence totals are approximate values supplied by Discord when available. The command does not change server settings or permissions.
+
 ## Requirements
 
 - Python 3.10+
@@ -106,6 +115,7 @@ python -m pip install .
 | `dcord doctor` | Check Python, platform, network and Discord API reachability |
 | `dcord bot inspect` | Inspect the authenticated bot profile |
 | `dcord activity audit <guild_id>` | Analyze accessible guild audit-log activity |
+| `dcord server inspect <guild_id>` | Inspect guild metadata, channels and role hierarchy |
 | `dcord snowflake decode <id>` | Decode a Discord snowflake ID and timestamp |
 | `dcord permissions decode <bitfield>` | Decode known Discord permission flags |
 | `dcord version` | Print the installed version |
@@ -135,7 +145,7 @@ The token is sent only in the Authorization header to Discord's official API. DC
 ## Security model
 
 - Bot authorization only; user-account tokens and browser cookies are not supported.
-- The current bot inspection command is read-only.
+- Bot, server and audit inspection commands are read-only.
 - API requests use Discord API v10 over HTTPS.
 - No token value is printed in diagnostics or error messages.
 
