@@ -55,9 +55,37 @@ Planned capabilities:
 
 It will not use user-account tokens, browser cookies, private account sessions, covert tracking, or attempt to read activity the bot cannot access. Data collection will be explicit, permission-aware and configurable.
 
-See [the architecture document](docs/architecture.md) for module boundaries and implementation principles.\n\nProject history is tracked in the [changelog](CHANGELOG.md). See the [release process](docs/releases.md) for versioning and publishing instructions.
+See [the architecture document](docs/architecture.md) for module boundaries and implementation principles.
 
-## Developer utilities\n\nDecode a Discord snowflake ID without making an API request:\n\n```bash\ndcord snowflake decode 175928847299117063\n```\n\nInspect a permission bitfield locally:\n\n```bash\ndcord permissions decode 8\n```\n\nThese utilities are offline and do not grant, change, or verify permissions on a live server.\n\n## Requirements
+Project history is tracked in the [changelog](CHANGELOG.md). See the [release process](docs/releases.md) for versioning and publishing instructions.
+
+## Developer utilities
+
+Decode a Discord snowflake ID without making an API request:
+
+```bash
+dcord snowflake decode 175928847299117063
+```
+
+Inspect a permission bitfield locally:
+
+```bash
+dcord permissions decode 8
+```
+
+These utilities are offline and do not grant, change, or verify permissions on a live server.
+
+Analyze recent audit-log activity from a guild the connected bot can access:
+
+```bash
+dcord activity audit YOUR_GUILD_ID --limit 25
+dcord activity audit YOUR_GUILD_ID --format json
+dcord activity audit YOUR_GUILD_ID --format csv
+```
+
+The bot needs the **View Audit Log** permission in that guild. This command is read-only and only reports audit entries Discord makes available to the bot.
+
+## Requirements
 
 - Python 3.10+
 - Internet connection for API commands
@@ -76,7 +104,10 @@ python -m pip install .
 | --- | --- |
 | `dcord` | Open the interactive shell |
 | `dcord doctor` | Check Python, platform, network and Discord API reachability |
-| `dcord bot inspect` | Inspect the authenticated bot profile |\n| `dcord snowflake decode <id>` | Decode a Discord snowflake ID and timestamp |\n| `dcord permissions decode <bitfield>` | Decode known Discord permission flags |
+| `dcord bot inspect` | Inspect the authenticated bot profile |
+| `dcord activity audit <guild_id>` | Analyze accessible guild audit-log activity |
+| `dcord snowflake decode <id>` | Decode a Discord snowflake ID and timestamp |
+| `dcord permissions decode <bitfield>` | Decode known Discord permission flags |
 | `dcord version` | Print the installed version |
 
 ## Configure bot access
