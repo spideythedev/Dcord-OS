@@ -8,6 +8,8 @@ from pathlib import Path
 from . import __version__
 from .discord_api import DiscordAPIError, get_bot_profile
 from .doctor import run_checks
+from .permissions import PermissionError, decode_permissions
+from .snowflake import SnowflakeError, decode_snowflake
 
 
 RESET = "\033[0m"
@@ -89,11 +91,46 @@ def interactive() -> int:
             print(f"Bot token configured: {'yes' if os.getenv('DCORD_BOT_TOKEN') else 'no'}")
             input("\nPress Enter to continue...")
         elif choice in {"4", "help"}:
-            print("\nCommands: dcord, dcord doctor, dcord bot inspect, dcord version")
+            print("\nCommands: dcord, dcord doctor, dcord bot inspect, dcord snowflake decode, dcord permissions decode, dcord version")
             input("\nPress Enter to continue...")
         else:
             print(paint("Unknown option.", RED))
             input("Press Enter to continue...")
+
+
+def snowflake_decode(value: str) -> int:
+    try:
+        result = decode_snowflake(value)
+    except SnowflakeError as exc:
+        print(paint(f"  ERROR  {exc}", RED))
+        return 2
+    print(paint("SNOWFLAKE INSPECTION", BOLD))
+    for key, label in (
+        ("id", "ID"),
+        ("timestamp_utc", "Timestamp (UTC)"),
+        ("timestamp_ms", "Timestamp (ms)"),
+        ("worker_id", "Worker"),
+        ("process_id", "Process"),
+        ("increment", "Increment"),
+    ):
+        print(f"  {label:<18} {result[key]}")
+    return 0
+
+
+def permissions_decode(value: str) -> int:
+    try:
+        result = decode_permissions(value)
+    except PermissionError as exc:
+        print(paint(f"  ERROR  {exc}", RED))
+        return 2
+    print(paint("PERMISSION BITFIELD", BOLD))
+    print(f"  Bitfield          {result['bitfield']}")
+    print(f"  Administrator    {'yes' if result['administrator'] else 'no'}")
+    print(f"  Unknown bits      {result['unknown_bits']}")
+    print("  Permissions")
+    for permission in result["permissions"]:
+        print(f"    - {permission}")
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -104,6 +141,16 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("doctor", help="Check local runtime and Discord API connectivity")
     sub.add_parser("interactive", help="Open the interactive DCord OS shell")
     sub.add_parser("version", help="Show version")
+
+    snowflake = sub.add_parser("snowflake", help="Snowflake utilities")
+    snowflake_sub = snowflake.add_subparsers(dest="snowflake_command")
+    snowflake_decode_parser = snowflake_sub.add_parser("decode", help="Decode a Discord snowflake ID")
+    snowflake_decode_parser.add_argument("value")
+
+    permissions = sub.add_parser("permissions", help="Permission utilities")
+    permissions_sub = permissions.add_subparsers(dest="permissions_command")
+    permissions_decode_parser = permissions_sub.add_parser("decode", help="Decode a permission bitfield")
+    permissions_decode_parser.add_argument("value")
 
     bot = sub.add_parser("bot", help="Bot operations")
     bot_sub = bot.add_subparsers(dest="bot_command")
