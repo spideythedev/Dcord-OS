@@ -2,7 +2,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from dcord_os.discord_api import DiscordAPIError, get_bot_profile
+from dcord_os.discord_api import DiscordAPIError, get_bot_profile, get_guild_audit_logs
 
 
 class BotProfileTests(unittest.TestCase):
@@ -33,27 +33,22 @@ class BotProfileTests(unittest.TestCase):
         self.assertEqual(request.get_header("Authorization"), "Bot test-token")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
+class AuditLogAPITests(unittest.TestCase):
     @patch("dcord_os.discord_api._request_json")
     def test_fetches_guild_audit_logs(self, request_json):
-        from dcord_os.discord_api import get_guild_audit_logs
-
         request_json.return_value = {"audit_log_entries": [{"id": "1"}], "users": []}
         result = get_guild_audit_logs("123456789", 10)
         self.assertEqual(len(result["audit_log_entries"]), 1)
         request_json.assert_called_once_with("/guilds/123456789/audit-logs?limit=10")
 
     def test_rejects_invalid_guild_id(self):
-        from dcord_os.discord_api import get_guild_audit_logs
-
         with self.assertRaisesRegex(DiscordAPIError, "Guild ID"):
             get_guild_audit_logs("not-a-guild", 10)
 
     def test_rejects_out_of_range_limit(self):
-        from dcord_os.discord_api import get_guild_audit_logs
-
         with self.assertRaisesRegex(DiscordAPIError, "between 1 and 100"):
             get_guild_audit_logs("123456789", 101)
+
+
+if __name__ == "__main__":
+    unittest.main()
